@@ -1,0 +1,34 @@
+<%- include('../partials/adminHeader') %>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h5 class="fw-bold mb-3">Lập hóa đơn nhận phòng tại quầy (Walk-in)</h5>
+    <form method="post" action="/Pos/CreateWalkIn" class="row g-2">
+        <div class="col-md-2">
+            <select name="RoomCode" class="form-select">
+                <% rooms.forEach(r => { %><option value="<%= r.RoomCode %>"><%= r.RoomCode %> (<%= r.Floor %>)</option><% }) %>
+            </select>
+        </div>
+        <div class="col-md-3"><input type="text" name="CustomerName" class="form-control" placeholder="Tên khách hàng" required /></div>
+        <div class="col-md-2"><input type="text" name="CustomerPhone" class="form-control" placeholder="SĐT" required /></div>
+        <div class="col-md-2"><input type="number" name="Nights" value="1" min="1" class="form-control" placeholder="Số đêm" /></div>
+        <div class="col-md-2"><input type="number" name="RoomCharge" value="1000000" class="form-control" placeholder="Giá/đêm" /></div>
+        <div class="col-md-1"><button class="btn btn-se-primary w-100" type="submit">Tạo</button></div>
+    </form>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-3">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Mã HĐ</th><th>Phòng</th><th>Khách hàng</th><th>Số đêm</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+            <% invoices.forEach(i => { %>
+                <tr>
+                    <td class="fw-bold"><%= i.InvoiceCode %></td>
+                    <td><span class="badge bg-dark"><%= i.RoomCode %></span></td>
+                    <td><%= i.CustomerName %> (<%= i.CustomerPhone %>)</td>
+                    <td><%= i.Nights %></td>
+                    <td class="text-danger fw-bold"><%= toNum(i.TotalAmount).toLocaleString('vi-VN') %>đ</td>
+                    <td><span class="badge bg-success"><%= i.Status %></span></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%- include('../partials/adminFooter') %>

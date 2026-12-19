@@ -1,0 +1,110 @@
+<%- include('../partials/adminHeader') %>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="text-muted small">Tổng doanh thu (Online + POS)</div>
+            <div class="fs-4 fw-bold text-success mt-1"><%= totalCombinedRevenue.toLocaleString('vi-VN') %>đ</div>
+            <div class="small text-secondary">Online: <%= totalOnlineRevenue.toLocaleString('vi-VN') %>đ | POS: <%= totalPosRevenue.toLocaleString('vi-VN') %>đ</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="text-muted small">Đơn đặt Online / Hóa đơn POS</div>
+            <div class="fs-4 fw-bold text-primary mt-1"><%= totalBookingsCount %> / <%= totalPosInvoicesCount %></div>
+            <div class="small text-secondary">Dữ liệu từ Bookings &amp; WalkInInvoices</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="text-muted small">Homestay &amp; Tour / Phòng vật lý</div>
+            <div class="fs-4 fw-bold text-dark mt-1"><%= totalListingsCount %> dịch vụ / <%= activeRoomsCount %> phòng</div>
+            <div class="small text-secondary">Polymorphic Listings + RoomUnits</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="text-muted small">Hỗ trợ đang mở</div>
+            <div class="fs-4 fw-bold text-warning mt-1"><%= openSupportCount %> hội thoại</div>
+            <div class="small text-secondary"><a href="/Admin/Support">Mở hộp thư hỗ trợ</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-1">Doanh thu theo ngày (Online vs. POS Tại Quầy)</h5>
+            <p class="text-muted small mb-3">Tổng hợp trực tiếp từ MongoDB Collections</p>
+            <canvas id="dailyRevenueChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-1">Tỷ trọng doanh thu theo kênh</h5>
+            <p class="text-muted small mb-3">Đặt phòng Online vs. POS Lễ tân</p>
+            <canvas id="channelChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-1">Top Homestay &amp; Tour được đặt nhiều nhất</h5>
+            <canvas id="topListingsChart" height="170"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3">Đơn đặt trực tuyến mới nhất</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        <% recentBookings.forEach(b => { %>
+                            <tr>
+                                <td class="fw-semibold"><%= b.BookingCode %></td>
+                                <td><%= b.CustomerName %></td>
+                                <td class="text-danger fw-bold"><%= toNum(b.TotalAmount).toLocaleString('vi-VN') %>đ</td>
+                                <td><span class="badge <%= b.Status === 'Confirmed' || b.Status === 'Completed' ? 'bg-success' : b.Status === 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark' %>"><%= b.Status %></span></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/adminFooter') %>
+<script>
+    const dailyStats = <%- JSON.stringify(dailyRevenueStats) %>;
+    new Chart(document.getElementById('dailyRevenueChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyStats.map(x => x.date),
+            datasets: [
+                { label: 'Online (Bookings)', data: dailyStats.map(x => x.online), backgroundColor: '#0f766e', borderRadius: 6 },
+                { label: 'POS Tại Quầy (WalkInInvoices)', data: dailyStats.map(x => x.pos), backgroundColor: '#f59e0b', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+    new Chart(document.getElementById('channelChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Online', 'POS Tại Quầy'],
+            datasets: [{ data: [<%= totalOnlineRevenue %>, <%= totalPosRevenue %>], backgroundColor: ['#0f766e', '#f59e0b'] }]
+        }
+    });
+    const topData = <%- JSON.stringify(topListings) %>;
+    new Chart(document.getElementById('topListingsChart'), {
+        type: 'bar',
+        data: {
+            labels: topData.map(x => x.title),
+            datasets: [{ label: 'Số lượt đặt', data: topData.map(x => x.count), backgroundColor: '#14532d', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', responsive: true }
+    });
+</script>

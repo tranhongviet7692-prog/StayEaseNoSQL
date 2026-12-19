@@ -1,0 +1,21 @@
+<%- include('../partials/adminHeader') %>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h5 class="fw-bold mb-3">Thêm phòng vật lý</h5>
+    <form method="post" action="/Admin/Rooms/Create" class="row g-2">
+        <div class="col-md-5"><select name="ListingId" class="form-select"><% listings.forEach(l => { %><option value="<%= l._id %>"><%= l.Title %></option><% }) %></select></div>
+        <div class="col-md-3"><input type="text" name="RoomCode" class="form-control" placeholder="Mã phòng (VD: DL-101)" required /></div>
+        <div class="col-md-2"><input type="text" name="Floor" class="form-control" placeholder="Tầng" value="Tầng 1" /></div>
+        <div class="col-md-2"><button class="btn btn-se-primary w-100" type="submit">Thêm phòng</button></div>
+    </form>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-3">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Mã phòng</th><th>Homestay</th><th>Tầng</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+            <% rooms.forEach(r => { %>
+                <tr><td class="fw-bold"><%= r.RoomCode %></td><td><%= r.ListingTitle %></td><td><%= r.Floor %></td><td><span class="badge bg-success"><%= r.Status %></span></td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%- include('../partials/adminFooter') %>

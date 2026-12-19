@@ -1,0 +1,12 @@
+<%- include('../partials/adminHeader') %>
+<div class="card border-0 shadow-sm rounded-4 p-3">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Mã GD</th><th>Mã đơn</th><th>Số tiền</th><th>Phương thức</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+            <% payments.forEach(p => { %>
+                <tr><td class="fw-bold"><%= p.PaymentCode %></td><td><%= p.BookingCode %></td><td class="text-danger fw-bold"><%= toNum(p.Amount).toLocaleString('vi-VN') %>đ</td><td><%= p.Method %></td><td><span class="badge <%= p.Status === 'Paid' ? 'bg-success' : 'bg-warning text-dark' %>"><%= p.Status %></span></td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%- include('../partials/adminFooter') %>

@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <span class="text-uppercase small fw-bold text-success">VJhill Collection</span>
+            <h2 class="fw-bold mb-1">Khám phá Homestay &amp; Tour</h2>
+            <p class="text-muted small mb-0">Tìm thấy <strong><%= totalCount %></strong> dịch vụ phù hợp</p>
+        </div>
+    </div>
+
+    <div class="card card-luxury border-0 p-3 mb-4">
+        <form method="get" action="/Listing" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Từ khóa tìm kiếm</label>
+                <input type="text" name="keyword" value="<%= keyword %>" class="form-control form-control-sm" placeholder="Đồi thông, Mỹ Khê, săn mây..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Địa điểm</label>
+                <select name="location" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    <% availableLocations.forEach(loc => { %>
+                        <option value="<%= loc %>" <%= location === loc ? 'selected' : '' %>><%= loc %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Loại hình</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    <option value="Homestay" <%= type === 'Homestay' ? 'selected' : '' %>>Homestay</option>
+                    <option value="Tour" <%= type === 'Tour' ? 'selected' : '' %>>Tour</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Giá từ</label>
+                <input type="number" name="minPrice" value="<%= minPrice %>" step="50000" class="form-control form-control-sm" placeholder="VD: 500000" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Đến tối đa</label>
+                <input type="number" name="maxPrice" value="<%= maxPrice %>" step="50000" class="form-control form-control-sm" placeholder="VD: 1500000" />
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-se-primary btn-sm"><i class="bi bi-funnel"></i> Lọc</button>
+            </div>
+            <div class="col-12 d-flex justify-content-end align-items-center gap-2 pt-2">
+                <span class="small text-muted">Sắp xếp:</span>
+                <select name="sortBy" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                    <option value="featured" <%= sortBy === 'featured' ? 'selected' : '' %>>Nổi bật</option>
+                    <option value="price_asc" <%= sortBy === 'price_asc' ? 'selected' : '' %>>Giá tăng dần</option>
+                    <option value="price_desc" <%= sortBy === 'price_desc' ? 'selected' : '' %>>Giá giảm dần</option>
+                    <option value="rating" <%= sortBy === 'rating' ? 'selected' : '' %>>Đánh giá cao</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <% if (listings.length === 0) { %>
+        <div class="alert alert-warning border-0 shadow-sm">Không tìm thấy Homestay hoặc Tour nào khớp với bộ lọc.</div>
+    <% } else { %>
+        <div class="row g-4">
+            <% listings.forEach(item => { %>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-luxury h-100">
+                        <div class="img-wrap">
+                            <img src="<%= item.ImageUrl %>" class="card-img-top w-100" alt="<%= item.Title %>" />
+                            <span class="position-absolute top-0 start-0 m-3 badge rounded-pill <%= item.Type === 'Homestay' ? 'bg-success' : 'bg-dark' %> px-3 py-2">
+                                <%= item.Type %>
+                            </span>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted"><i class="bi bi-geo-alt-fill text-success"></i> <%= item.Location %></span>
+                                <span class="text-warning fw-semibold"><i class="bi bi-star-fill"></i> <%= item.Rating || 5 %> (<%= item.ReviewCount || 0 %>)</span>
+                            </div>
+                            <h5 class="fw-bold"><%= item.Title %></h5>
+                            <p class="text-muted small flex-grow-1"><%= item.ShortDescription %></p>
+                            <% if (item.Type === 'Homestay') { %>
+                                <div class="small text-secondary mb-3"><i class="bi bi-people text-success me-1"></i>Tối đa <%= item.MaxGuests || 2 %> khách • <%= item.AreaSqm || 40 %> m²</div>
+                            <% } else { %>
+                                <div class="small text-secondary mb-3"><i class="bi bi-clock text-success me-1"></i>Thời lượng <%= item.DurationHours || 8 %> giờ</div>
+                            <% } %>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <div>
+                                    <span class="price-emerald fs-5"><%= toNum(item.PricePerUnit).toLocaleString('vi-VN') %>đ</span>
+                                    <span class="text-muted small">/<%= item.Type === 'Homestay' ? 'đêm' : 'khách' %></span>
+                                </div>
+                                <a href="/Listing/Detail/<%= item._id %>" class="btn btn-se-primary btn-sm px-3">Xem &amp; Đặt</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

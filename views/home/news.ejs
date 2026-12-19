@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-journal-richtext text-success me-2"></i>Cẩm nang &amp; Kinh nghiệm du lịch</h2>
+
+    <% if (selectedArticle) { %>
+        <div class="card shadow-sm border-0 rounded-4 mb-5 overflow-hidden">
+            <img src="<%= selectedArticle.ThumbnailUrl %>" class="w-100" style="max-height:380px; object-fit:cover;" alt="<%= selectedArticle.Title %>" />
+            <div class="card-body p-4">
+                <span class="badge bg-success-subtle text-success mb-2"><%= selectedArticle.Category %></span>
+                <h2 class="fw-bold"><%= selectedArticle.Title %></h2>
+                <p class="text-muted small">Tác giả: <%= selectedArticle.Author %> • Ngày đăng: <%= new Date(selectedArticle.PublishedAt).toLocaleDateString('vi-VN') %></p>
+                <hr />
+                <p class="lead"><%= selectedArticle.Summary %></p>
+                <div style="white-space: pre-line;"><%= selectedArticle.Content %></div>
+            </div>
+        </div>
+    <% } %>
+
+    <div class="row g-4">
+        <% news.forEach(item => { %>
+            <div class="col-md-4">
+                <div class="card card-listing shadow-sm h-100">
+                    <img src="<%= item.ThumbnailUrl %>" class="card-img-top" alt="<%= item.Title %>" />
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-light text-dark border align-self-start mb-2"><%= item.Category %></span>
+                        <h5 class="fw-bold"><%= item.Title %></h5>
+                        <p class="text-muted small flex-grow-1"><%= item.Summary %></p>
+                        <a href="/Home/News?id=<%= item._id %>" class="btn btn-outline-success btn-sm align-self-start">Đọc chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

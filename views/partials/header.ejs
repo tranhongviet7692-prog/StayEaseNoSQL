@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> - VJhill</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+    <header class="sticky-top se-navbar-wrap no-print">
+        <nav class="navbar navbar-expand-lg navbar-light container py-2">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="/">
+                <span class="navbar-brand-badge"><i class="bi bi-tree-fill me-1"></i>VJhill</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Listing?type=Homestay">Homestay</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Listing?type=Tour">Tour trải nghiệm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/News">Cẩm nang</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Support">Hỗ trợ</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-outline-se position-relative btn-sm px-3 py-2" href="/Booking/Cart">
+                        <i class="bi bi-bag-heart me-1"></i>Giỏ hàng
+                        <span class="badge rounded-pill bg-danger VJhill-cart-badge ms-1" style="display:none;">0</span>
+                    </a>
+
+                    <% if (user) { %>
+                        <% if (user.Role === 'Admin') { %>
+                            <a class="btn btn-se-gold btn-sm px-3 py-2" href="/Admin">
+                                <i class="bi bi-speedometer2 me-1"></i>Quản trị
+                            </a>
+                            <a class="btn btn-outline-se btn-sm px-3 py-2" href="/Pos">
+                                <i class="bi bi-shop me-1"></i>POS Quầy
+                            </a>
+                        <% } %>
+                        <div class="dropdown">
+                            <button class="btn btn-se-primary btn-sm dropdown-toggle px-3 py-2" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i><%= user.FullName %>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                <li><a class="dropdown-item" href="/Booking/MyBookings"><i class="bi bi-journal-check me-2 text-success"></i>Đơn đặt của tôi</a></li>
+                                <li><a class="dropdown-item" href="/Home/Support"><i class="bi bi-chat-dots me-2 text-success"></i>Hộp thư hỗ trợ</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form action="/Account/Logout" method="post">
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3" href="/Account/Login">Đăng nhập</a>
+                        <a class="btn btn-se-primary btn-sm px-3 py-2" href="/Account/Register">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pb-5">
+        <div class="container mt-3">
+            <% if (success) { %>
+                <div class="alert alert-success border-0 shadow-sm rounded-3 alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+            <% if (error) { %>
+                <div class="alert alert-danger border-0 shadow-sm rounded-3 alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+        </div>

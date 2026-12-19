@@ -1,0 +1,23 @@
+<%- include('../partials/adminHeader') %>
+<% conversations.forEach(conv => { %>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div><strong><%= conv.Subject %></strong> — <span class="text-muted small"><%= conv.CustomerName %> (<%= conv.CustomerEmail %>)</span></div>
+            <span class="badge <%= conv.Status === 'Replied' ? 'bg-success' : 'bg-warning text-dark' %>"><%= conv.Status %></span>
+        </div>
+        <div class="card-body">
+            <% (conv.Messages || []).forEach(m => { %>
+                <div class="p-2 rounded mb-2 <%= m.SenderRole === 'Admin' ? 'bg-success-subtle ms-4' : 'bg-light me-4' %>">
+                    <div class="small fw-bold"><%= m.SenderName %></div>
+                    <div><%= m.Content %></div>
+                </div>
+            <% }) %>
+            <form action="/Admin/Support/Reply" method="post" class="d-flex gap-2 mt-2">
+                <input type="hidden" name="conversationId" value="<%= conv._id %>" />
+                <input type="text" name="content" class="form-control form-control-sm" placeholder="Trả lời khách hàng..." required />
+                <button class="btn btn-se-primary btn-sm" type="submit">Gửi phản hồi</button>
+            </form>
+        </div>
+    </div>
+<% }) %>
+<%- include('../partials/adminFooter') %>

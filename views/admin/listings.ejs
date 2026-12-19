@@ -1,0 +1,29 @@
+<%- include('../partials/adminHeader') %>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h5 class="fw-bold mb-3">Thêm Homestay / Tour mới</h5>
+    <form method="post" action="/Admin/Listings/Create" class="row g-2">
+        <div class="col-md-2"><select name="Type" class="form-select"><option value="Homestay">Homestay</option><option value="Tour">Tour</option></select></div>
+        <div class="col-md-3"><input type="text" name="Title" class="form-control" placeholder="Tên dịch vụ" required /></div>
+        <div class="col-md-2"><input type="text" name="Location" class="form-control" placeholder="Địa điểm" required /></div>
+        <div class="col-md-2"><input type="number" name="PricePerUnit" class="form-control" placeholder="Giá/đơn vị" required /></div>
+        <div class="col-md-2"><input type="text" name="ShortDescription" class="form-control" placeholder="Mô tả ngắn" /></div>
+        <div class="col-md-1"><button type="submit" class="btn btn-se-primary w-100">Thêm</button></div>
+    </form>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-3">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Loại</th><th>Tên dịch vụ</th><th>Địa điểm</th><th>Giá</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            <% listings.forEach(l => { %>
+                <tr>
+                    <td><span class="badge <%= l.Type === 'Homestay' ? 'bg-success' : 'bg-dark' %>"><%= l.Type %></span></td>
+                    <td class="fw-semibold"><%= l.Title %></td>
+                    <td><%= l.Location %></td>
+                    <td class="text-danger fw-bold"><%= toNum(l.PricePerUnit).toLocaleString('vi-VN') %>đ</td>
+                    <td><form method="post" action="/Admin/Listings/Delete/<%= l._id %>"><button class="btn btn-sm btn-outline-danger">Xóa</button></form></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%- include('../partials/adminFooter') %>

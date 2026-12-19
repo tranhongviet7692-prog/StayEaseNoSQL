@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow rounded-4 p-4">
+                <h4 class="fw-bold text-center mb-3">Tạo tài khoản khách hàng</h4>
+                <% if (formError) { %>
+                    <div class="alert alert-danger py-2 small"><%= formError %></div>
+                <% } %>
+                <form action="/Account/Register" method="post">
+                    <div class="mb-3"><label class="form-label fw-semibold">Họ và tên</label><input type="text" name="FullName" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="email" name="Email" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Số điện thoại</label><input type="text" name="Phone" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Mật khẩu</label><input type="password" name="Password" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Xác nhận mật khẩu</label><input type="password" name="ConfirmPassword" class="form-control" required /></div>
+                    <button type="submit" class="btn btn-se-primary w-100 py-2 fw-semibold">Đăng ký</button>
+                </form>
+                <div class="text-center mt-3 small">
+                    Đã có tài khoản? <a href="/Account/Login" class="fw-semibold">Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

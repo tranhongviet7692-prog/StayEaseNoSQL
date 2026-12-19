@@ -1,0 +1,267 @@
+<%- include('../partials/header') %>
+
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-luxury border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <span class="badge badge-emerald px-3 py-1 rounded-pill mb-2">Mã đặt chỗ: <%= b.BookingCode
+                                    %></span>
+                            <h3 class="fw-bold mb-0">Thông tin đặt dịch vụ</h3>
+                        </div>
+                        <span
+                            class="badge fs-6 px-3 py-2 rounded-pill <%= b.Status === 'Confirmed' || b.Status === 'Completed' ? 'bg-success' : b.Status === 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                            <%= b.Status==='Pending' ? 'Chờ thanh toán' : b.Status==='Confirmed' ? 'Đã xác nhận' :
+                                b.Status %>
+                        </span>
+                    </div>
+                    <div class="row g-2 small bg-light p-3 rounded-3 mb-3 border">
+                        <div class="col-md-4"><strong>Khách hàng:</strong>
+                            <%= b.CustomerName %>
+                        </div>
+                        <div class="col-md-4"><strong>SĐT:</strong>
+                            <%= b.CustomerPhone %>
+                        </div>
+                        <div class="col-md-4"><strong>Email:</strong>
+                            <%= b.CustomerEmail %>
+                        </div>
+                    </div>
+                    <h6 class="fw-bold text-success">Chi tiết phòng &amp; dịch vụ</h6>
+                    <% (b.Items || []).forEach(item=> { %>
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                            <div>
+                                <div class="fw-bold">
+                                    <%= item.ListingTitle %>
+                                </div>
+                                <div class="small text-muted">
+                                    <% if (item.RoomCode) { %><span class="badge bg-success me-1">Phòng <%=
+                                                item.RoomCode %></span>
+                                        <% } %>
+                                            <%= new Date(item.CheckInDate).toLocaleDateString('vi-VN') %> → <%= new
+                                                    Date(item.CheckOutDate).toLocaleDateString('vi-VN') %> (<%=
+                                                        item.GuestsCount %> khách)
+                                </div>
+                            </div>
+                            <strong class="price-emerald">
+                                <%= toNum(item.SubTotal).toLocaleString('vi-VN') %>đ
+                            </strong>
+                        </div>
+                        <% }) %>
+                            <div class="mt-3 text-end">
+                                <div>Tạm tính: <strong>
+                                        <%= toNum(b.SubTotalAmount).toLocaleString('vi-VN') %>đ
+                                    </strong></div>
+                                <% if (toNum(b.DiscountAmount)> 0) { %>
+                                    <div class="text-success">Ưu đãi (<%= b.VoucherCode %>): <strong>-<%=
+                                                    toNum(b.DiscountAmount).toLocaleString('vi-VN') %>đ</strong></div>
+                                    <% } %>
+                                        <div class="fs-5 fw-bold price-emerald mt-1">Tổng thanh toán: <%=
+                                                toNum(b.TotalAmount).toLocaleString('vi-VN') %>đ</div>
+                            </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <% if (p) { %>
+                    <div class="card card-luxury border-0 p-4 text-center">
+                        <h4 class="fw-bold mb-2">Thanh toán (<%= p.Method %>)</h4>
+                        <div class="mb-2 d-flex justify-content-center align-items-center gap-2">
+                            <span class="badge bg-dark px-3 py-2">
+                                <%= p.PaymentCode %>
+                            </span>
+                            <span
+                                class="badge px-3 py-2 <%= p.Status === 'Paid' ? 'bg-success' : 'bg-warning text-dark' %>">
+                                <%= p.Status==='Paid' ? 'Đã thanh toán' : 'Chờ thanh toán' %>
+                            </span>
+                        </div>
+                        <div class="fs-3 fw-bold price-emerald mb-1">
+                            <%= toNum(p.Amount).toLocaleString('vi-VN') %>đ
+                        </div>
+                        <% if (b.PaymentMethod === 'COD') { %>
+                            <div class="small text-muted mb-3">
+                                Đặt cọc trước 30% • Còn lại <strong><%= Math.max(0, toNum(b.TotalAmount) - toNum(p.Amount)).toLocaleString('vi-VN') %>đ</strong> trả khi nhận phòng
+                            </div>
+                        <% } else { %>
+                            <div class="mb-3"></div>
+                        <% } %>
+                        <% if (p.Status==='Pending' && p.QrImageUrl) { %>
+                            <% if (p.Method === 'MoMo') { %>
+                                <!-- Giao diện cổng thanh toán Ví MoMo -->
+                                <div class="rounded-4 overflow-hidden shadow-sm border mb-3 text-start" style="border-color:#f3c6df !important;">
+                                    <div class="p-3 text-white d-flex justify-content-between align-items-center"
+                                        style="background: linear-gradient(135deg, #a50064 0%, #d82d8b 100%);">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="bg-white fw-bold rounded-3 px-2 py-1" style="color:#a50064; font-size:0.85rem; letter-spacing:0.3px;">MoMo</span>
+                                            <div>
+                                                <div class="fw-bold small lh-sm">Ví điện tử MoMo</div>
+                                                <div style="font-size:0.72rem; opacity:0.9;">VIETCHILL RETREAT &amp; TOURS</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div style="font-size:0.68rem; opacity:0.85;">Hết hạn sau</div>
+                                            <div class="fw-bold small font-monospace pay-countdown">14:59</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 bg-white text-center">
+                                        <div class="position-relative d-inline-block p-2 bg-white rounded-4 border shadow-sm mb-2" style="border-color:#f5d0e6 !important;">
+                                            <img src="<%= p.QrImageUrl %>" alt="MoMo QR" class="img-fluid rounded-2" style="width: 210px; height: 210px;" />
+                                            <div class="position-absolute top-50 start-50 translate-middle bg-white rounded-3 p-1 shadow-sm d-flex align-items-center justify-content-center"
+                                                style="width:38px; height:38px; border: 2px solid #d82d8b;">
+                                                <span class="fw-bold" style="color:#a50064; font-size:0.72rem;">momo</span>
+                                            </div>
+                                        </div>
+                                        <div class="small text-muted mb-2">
+                                            <i class="bi bi-qr-code-scan me-1" style="color:#a50064;"></i>Dùng App <strong>MoMo</strong> hoặc ứng dụng Camera hỗ trợ QR để quét
+                                        </div>
+                                        <div class="bg-light rounded-3 p-2 small text-start border">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Người nhận:</span>
+                                                <strong>TRAN HONG VIET</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">SĐT MoMo:</span>
+                                                <span>
+                                                    <strong>0393585097</strong>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" onclick="copyText('0393585097', 'SĐT MoMo')"><i class="bi bi-copy"></i></button>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="text-muted">Lời nhắn:</span>
+                                                <span>
+                                                    <strong style="color:#a50064;"><%= p.PaymentCode %></strong>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" onclick="copyText('<%= p.PaymentCode %>', 'Nội dung chuyển tiền')"><i class="bi bi-copy"></i></button>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% } else if (p.Method === 'VNPay') { %>
+                                <!-- Giao diện cổng thanh toán VNPAY-QR -->
+                                <div class="rounded-4 overflow-hidden shadow-sm border mb-3 text-start" style="border-color:#cfe2ff !important;">
+                                    <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold fs-5" style="letter-spacing:-0.5px;">
+                                                <span style="color:#e30613;">VN</span><span style="color:#005baa;">PAY</span><span class="badge ms-1 align-middle" style="background:#005baa; font-size:0.65rem;">QR</span>
+                                            </span>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="text-muted" style="font-size:0.68rem;">Giao dịch hết hạn sau</div>
+                                            <div class="fw-bold small font-monospace text-danger pay-countdown">14:59</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 text-center" style="background:#f8fbff;">
+                                        <div class="position-relative d-inline-block p-2 bg-white rounded-4 border shadow-sm mb-2">
+                                            <img src="<%= p.QrImageUrl %>" alt="VNPAY-QR" class="img-fluid rounded-2" style="width: 210px; height: 210px;" />
+                                            <div class="position-absolute top-50 start-50 translate-middle bg-white rounded-3 px-1 shadow-sm d-flex align-items-center justify-content-center"
+                                                style="height:30px; border: 2px solid #005baa;">
+                                                <span class="fw-bold" style="font-size:0.68rem;"><span style="color:#e30613;">VN</span><span style="color:#005baa;">PAY</span></span>
+                                            </div>
+                                        </div>
+                                        <div class="small text-muted mb-2">Quét mã bằng <strong>Mobile Banking</strong> (hỗ trợ 40+ ngân hàng)</div>
+                                        <div class="d-flex flex-wrap justify-content-center gap-1 mb-2">
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size:0.68rem;">Vietcombank</span>
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size:0.68rem;">BIDV</span>
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size:0.68rem;">VietinBank</span>
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size:0.68rem;">MBBank</span>
+                                            <span class="badge bg-white text-dark border fw-normal" style="font-size:0.68rem;">Techcombank</span>
+                                        </div>
+                                        <div class="bg-white rounded-3 p-2 small text-start border">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Đơn vị thụ hưởng:</span>
+                                                <strong>VIETCHILL RETREAT</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="text-muted">Mã thanh toán:</span>
+                                                <span>
+                                                    <strong style="color:#005baa;"><%= p.PaymentCode %></strong>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" onclick="copyText('<%= p.PaymentCode %>', 'Mã thanh toán')"><i class="bi bi-copy"></i></button>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <!-- Giao diện VietQR Chuyển khoản / Đặt cọc 30% COD -->
+                                <div class="rounded-4 overflow-hidden shadow-sm border mb-3 text-start">
+                                    <div class="px-3 py-2 d-flex justify-content-between align-items-center <%= p.Method === 'COD' ? 'bg-warning-subtle text-dark' : 'bg-success-subtle text-success-emphasis' %>">
+                                        <span class="fw-bold small">
+                                            <i class="bi <%= p.Method === 'COD' ? 'bi-cash-coin' : 'bi-qr-code-scan' %> me-1"></i>
+                                            <%= p.Method === 'COD' ? 'Chuyển khoản đặt cọc 30% giữ phòng' : 'Chuyển khoản nhanh VietQR 24/7' %>
+                                        </span>
+                                        <span class="fw-bold small font-monospace pay-countdown">14:59</span>
+                                    </div>
+                                    <div class="p-3 bg-white text-center">
+                                        <img src="<%= p.QrImageUrl %>" alt="Mã VietQR thanh toán" class="img-fluid rounded-3 border mb-2" style="max-width: 245px;" />
+                                        <div class="bg-light rounded-3 p-2 small text-start border">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Ngân hàng:</span>
+                                                <strong>MB Bank (Quân Đội)</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Số tài khoản:</span>
+                                                <span>
+                                                    <strong>0393585097</strong>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" onclick="copyText('0393585097', 'Số tài khoản')"><i class="bi bi-copy"></i></button>
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Chủ tài khoản:</span>
+                                                <strong>TRAN HONG VIET</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="text-muted">Nội dung CK:</span>
+                                                <span>
+                                                    <strong class="text-success"><%= p.PaymentCode %></strong>
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-decoration-none" onclick="copyText('<%= p.PaymentCode %>', 'Nội dung chuyển khoản')"><i class="bi bi-copy"></i></button>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% } %>
+                            <button type="button" class="btn btn-se-primary w-100 py-2 fw-semibold"
+                                onclick="simulateWebhook('<%= p.PaymentCode %>')">
+                                <i class="bi bi-check2-circle me-1"></i>Xác nhận đã thanh toán
+                            </button>
+                        <% } %>
+                    </div>
+                    <% } %>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+        <script>
+            if (<%= clearCart ? 'true' : 'false' %>) {
+                VJhillCart.clear();
+                localStorage.removeItem('VJhill_voucher');
+            }
+            function copyText(text, label) {
+                navigator.clipboard.writeText(text);
+                if (window.VJhillUI) {
+                    VJhillUI.toast(`Đã sao chép ${label}: ${text}`, 'success');
+                }
+            }
+
+            (function startCountdown() {
+                const els = document.querySelectorAll('.pay-countdown');
+                if (!els.length) return;
+                let secs = 14 * 60 + 59;
+                setInterval(() => {
+                    if (secs <= 0) return;
+                    secs--;
+                    const m = String(Math.floor(secs / 60)).padStart(2, '0');
+                    const s = String(secs % 60).padStart(2, '0');
+                    els.forEach(el => { el.textContent = `${m}:${s}`; });
+                }, 1000);
+            })();
+
+            async function simulateWebhook(paymentCode) {
+                const res = await fetch('/api/payments/webhook', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentCode })
+                });
+                if (res.ok) location.reload();
+            }
+        </script>

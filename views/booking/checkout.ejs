@@ -1,0 +1,230 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-credit-card-2-front text-success me-2"></i>Hoàn tất đặt phòng &amp; Thanh toán</h2>
+    <% if (formError) { %><div class="alert alert-danger"><%= formError %></div><% } %>
+
+    <form action="/Booking/Checkout" method="post" id="checkoutForm">
+        <input type="hidden" name="CartItemsJson" id="CartItemsJson" />
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">1. Thông tin liên hệ khách hàng</h5>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Họ tên khách hàng</label>
+                            <input type="text" name="CustomerName" class="form-control" value="<%= user.FullName %>" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email nhận xác nhận</label>
+                            <input type="email" name="CustomerEmail" class="form-control" value="<%= user.Email %>" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="text" name="CustomerPhone" class="form-control" value="<%= user.Phone %>" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Yêu cầu đặc biệt (tùy chọn)</label>
+                            <textarea name="SpecialRequests" class="form-control" rows="2" placeholder="VD: Nhận phòng muộn, chuẩn bị nôi em bé..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">2. Chọn phương thức thanh toán</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-2 w-100" style="cursor:pointer;">
+                                <input type="radio" name="PaymentMethod" value="VietQR" checked />
+                                <div><div class="fw-bold"><i class="bi bi-qr-code-scan text-success me-1"></i>VietQR Chuyển khoản</div><div class="small text-muted">Quét mã QR chuyển khoản nhanh 24/7</div></div>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-2 w-100" style="cursor:pointer;">
+                                <input type="radio" name="PaymentMethod" value="MoMo" />
+                                <div><div class="fw-bold"><i class="bi bi-wallet2 text-danger me-1"></i>Ví MoMo</div><div class="small text-muted">Thanh toán qua ví điện tử</div></div>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-2 w-100" style="cursor:pointer;">
+                                <input type="radio" name="PaymentMethod" value="VNPay" />
+                                <div><div class="fw-bold"><i class="bi bi-bank text-primary me-1"></i>VNPay QR</div><div class="small text-muted">Cổng thanh toán nội địa</div></div>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-2 w-100" style="cursor:pointer;">
+                                <input type="radio" name="PaymentMethod" value="COD" />
+                                <div><div class="fw-bold"><i class="bi bi-cash-coin text-warning me-1"></i>Thanh toán tại nơi (COD)</div><div class="small text-muted">Đặt cọc 30%, trả phần còn lại khi nhận phòng</div></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">3. Chi tiết đơn hàng</h5>
+                    <div id="checkoutSummaryItems" class="mb-3"></div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mã giảm giá (nếu có)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="VoucherCode" id="checkoutVoucherCode" class="form-control" placeholder="Chọn hoặc nhập mã voucher..." />
+                            <button type="button" id="btnVjhillVouchers" class="btn btn-outline-success fw-semibold">
+                                <i class="bi bi-ticket-perforated me-1"></i>VJhill Vouchers
+                            </button>
+                        </div>
+                        <div id="vjhillVoucherBox" class="border rounded-3 bg-light p-2 mt-2 d-none" style="max-height: 240px; overflow-y: auto;"></div>
+                        <div id="checkoutVoucherMsg" class="small mt-1"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1"><span>Tạm tính:</span><strong id="coSubTotal">0đ</strong></div>
+                    <div class="d-flex justify-content-between text-success mb-2"><span>Giảm giá Voucher:</span><strong id="coDiscount">0đ</strong></div>
+                    <hr />
+                    <div class="d-flex justify-content-between fs-5 fw-bold text-danger mb-2"><span>Tổng thanh toán:</span><span id="coTotal">0đ</span></div>
+                    <div id="coCodBreakdown" class="border rounded-3 bg-warning-subtle p-2 mb-3 small d-none">
+                        <div class="d-flex justify-content-between fw-semibold text-dark">
+                            <span>Cần đặt cọc trước (30%):</span>
+                            <span id="coDeposit" class="text-danger">0đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Trả khi nhận phòng (70%):</span>
+                            <span id="coRemaining">0đ</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-se-primary w-100 py-2 fw-bold fs-6"><i class="bi bi-check2-circle me-1"></i>Xác nhận đặt dịch vụ</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+    let discountAmt = 0;
+    function loadCheckoutSummary() {
+        const items = VJhillCart.getItems();
+        document.getElementById('CartItemsJson').value = JSON.stringify(items);
+        const savedVoucher = localStorage.getItem('VJhill_voucher');
+        if (savedVoucher && !document.getElementById('checkoutVoucherCode').value) {
+            document.getElementById('checkoutVoucherCode').value = savedVoucher;
+        }
+        const box = document.getElementById('checkoutSummaryItems');
+        if (items.length === 0) {
+            box.innerHTML = '<div class="alert alert-warning small">Giỏ hàng đang trống. Vui lòng chọn Homestay/Tour trước.</div>';
+        } else {
+            box.innerHTML = items.map(item => {
+                const sub = VJhillCart.calculateItemSubTotal(item);
+                return `<div class="d-flex justify-content-between small border-bottom py-2">
+                    <div><div class="fw-semibold">${item.listingTitle}</div><div class="text-muted">${item.roomCode ? 'Phòng ' + item.roomCode + ' • ' : ''}${item.checkInDate} → ${item.checkOutDate}</div></div>
+                    <strong class="text-nowrap ms-2">${VJhillCart.formatMoney(sub)}</strong>
+                </div>`;
+            }).join('');
+        }
+        updateCoTotal();
+    }
+    function updateCoTotal() {
+        const sub = VJhillCart.getSubTotal();
+        const tot = Math.max(0, sub - discountAmt);
+        document.getElementById('coSubTotal').textContent = VJhillCart.formatMoney(sub);
+        document.getElementById('coDiscount').textContent = '-' + VJhillCart.formatMoney(discountAmt);
+        document.getElementById('coTotal').textContent = VJhillCart.formatMoney(tot);
+
+        const selectedMethod = document.querySelector('input[name="PaymentMethod"]:checked')?.value;
+        const codBox = document.getElementById('coCodBreakdown');
+        if (selectedMethod === 'COD') {
+            const deposit = Math.round(tot * 0.3);
+            const remaining = Math.max(0, tot - deposit);
+            document.getElementById('coDeposit').textContent = VJhillCart.formatMoney(deposit);
+            document.getElementById('coRemaining').textContent = VJhillCart.formatMoney(remaining);
+            codBox.classList.remove('d-none');
+        } else {
+            codBox.classList.add('d-none');
+        }
+    }
+    async function checkVoucher() {
+        const code = document.getElementById('checkoutVoucherCode').value.trim();
+        const msg = document.getElementById('checkoutVoucherMsg');
+        if (!code) { discountAmt = 0; updateCoTotal(); return; }
+        const sub = VJhillCart.getSubTotal();
+        const res = await fetch(`/Booking/ValidateVoucher?code=${encodeURIComponent(code)}&subTotal=${sub}`);
+        const data = await res.json();
+        discountAmt = data.isValid ? data.discountAmount : 0;
+        msg.className = data.isValid ? 'small text-success fw-semibold mt-1' : 'small text-danger mt-1';
+        msg.textContent = data.message;
+        updateCoTotal();
+    }
+    async function toggleVoucherBox() {
+        const box = document.getElementById('vjhillVoucherBox');
+        if (!box.classList.contains('d-none')) {
+            box.classList.add('d-none');
+            return;
+        }
+        const sub = VJhillCart.getSubTotal();
+        box.innerHTML = '<div class="text-muted small p-2">Đang tải danh sách voucher...</div>';
+        box.classList.remove('d-none');
+        const res = await fetch(`/Booking/AvailableVouchers?subTotal=${sub}`);
+        const data = await res.json();
+        const vouchers = data.vouchers || [];
+        if (vouchers.length === 0) {
+            box.innerHTML = '<div class="text-muted small p-2">Hiện chưa có voucher khả dụng.</div>';
+            return;
+        }
+        box.innerHTML = vouchers.map(v => {
+            const badgeClass = v.isEligible ? 'bg-success' : 'bg-secondary';
+            const cardClass = v.isEligible ? 'bg-white border-success-subtle' : 'bg-white opacity-75';
+            const btnHtml = v.isEligible
+                ? `<button type="button" class="btn btn-se-primary btn-sm px-2 py-1" onclick="selectVoucher('${v.code}')">Chọn</button>`
+                : `<span class="badge bg-light text-muted border">Chưa đủ ĐK</span>`;
+            return `<div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center gap-2 ${cardClass}">
+                <div>
+                    <div><span class="badge ${badgeClass} me-1">${v.code}</span> <strong class="small">${v.title}</strong></div>
+                    <div class="text-muted" style="font-size: 0.78rem;">
+                        ${v.discountLabel} • Đơn tối thiểu ${Number(v.minOrderAmount || 0).toLocaleString('vi-VN')}đ
+                        ${v.isEligible ? `<span class="text-success fw-semibold ms-1">(Giảm ${Number(v.discountAmount).toLocaleString('vi-VN')}đ)</span>` : ''}
+                    </div>
+                </div>
+                <div class="flex-shrink-0">${btnHtml}</div>
+            </div>`;
+        }).join('');
+    }
+    function selectVoucher(code) {
+        document.getElementById('checkoutVoucherCode').value = code;
+        document.getElementById('vjhillVoucherBox').classList.add('d-none');
+        checkVoucher();
+    }
+    function handlePaymentMethodChange() {
+        const selectedMethod = document.querySelector('input[name="PaymentMethod"]:checked')?.value;
+        const voucherInput = document.getElementById('checkoutVoucherCode');
+        const voucherBtn = document.getElementById('btnVjhillVouchers');
+        const voucherBox = document.getElementById('vjhillVoucherBox');
+        const voucherMsg = document.getElementById('checkoutVoucherMsg');
+
+        if (selectedMethod === 'COD') {
+            discountAmt = 0;
+            voucherInput.disabled = true;
+            voucherBtn.disabled = true;
+            voucherBox.classList.add('d-none');
+            voucherMsg.className = 'small text-warning-emphasis fw-semibold mt-1';
+            voucherMsg.textContent = 'Thanh toán tại nơi (COD) không áp dụng mã giảm giá.';
+            updateCoTotal();
+        } else {
+            voucherInput.disabled = false;
+            voucherBtn.disabled = false;
+            if (voucherInput.value.trim()) {
+                checkVoucher();
+            } else {
+                voucherMsg.textContent = '';
+                updateCoTotal();
+            }
+        }
+    }
+
+    document.getElementById('btnVjhillVouchers').addEventListener('click', toggleVoucherBox);
+    document.getElementById('checkoutVoucherCode').addEventListener('change', checkVoucher);
+    document.querySelectorAll('input[name="PaymentMethod"]').forEach(el => {
+        el.addEventListener('change', handlePaymentMethodChange);
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCheckoutSummary();
+        handlePaymentMethodChange();
+    });
+</script>

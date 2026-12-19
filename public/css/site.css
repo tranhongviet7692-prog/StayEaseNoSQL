@@ -1,0 +1,315 @@
+:root {
+    --se-primary: #14532d;       /* Deep Emerald Forest */
+    --se-primary-mid: #15803d;   /* Rich Emerald Green */
+    --se-primary-soft: #dcfce7;  /* Soft Mint Tint */
+    --se-forest-dark: #092014;   /* Luxury Charcoal Forest */
+    --se-gold: #c59b27;          /* Champagne Gold Accent */
+    --se-gold-soft: #fef9c3;
+    --se-bg: #f5f8f5;            /* Botanical Ivory */
+    --se-text: #112218;
+    --se-muted: #5b6e61;
+    --se-border: rgba(20, 83, 45, 0.12);
+}
+
+body {
+    background-color: var(--se-bg);
+    color: var(--se-text);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-serif-luxury {
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.015em;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar cao cấp */
+.se-navbar-wrap {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--se-border);
+}
+
+.navbar-brand-badge {
+    background: linear-gradient(135deg, var(--se-primary), var(--se-primary-mid));
+    color: #fff;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(20, 83, 45, 0.22);
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+    color: var(--se-text) !important;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+    color: var(--se-primary-mid) !important;
+    background-color: rgba(21, 128, 61, 0.08);
+}
+
+/* Nút bấm cao cấp */
+.btn-se-primary {
+    background: linear-gradient(135deg, var(--se-primary), var(--se-primary-mid));
+    border: none;
+    color: #fff;
+    border-radius: 0.65rem;
+    box-shadow: 0 6px 16px rgba(20, 83, 45, 0.2);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-se-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(20, 83, 45, 0.28);
+    color: #fff;
+}
+
+.btn-se-gold {
+    background: linear-gradient(135deg, #b88917, #d4af37);
+    border: none;
+    color: #fff;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(184, 137, 23, 0.25);
+}
+
+.btn-se-gold:hover {
+    filter: brightness(1.06);
+    color: #fff;
+}
+
+.btn-outline-se {
+    border: 1.5px solid var(--se-primary);
+    color: var(--se-primary);
+    border-radius: 0.65rem;
+    font-weight: 600;
+}
+
+.btn-outline-se:hover {
+    background-color: var(--se-primary);
+    color: #fff;
+}
+
+/* Hero Banner sang trọng */
+.hero-slide-wrap {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner-img {
+    height: 500px;
+    object-fit: cover;
+    transform: scale(1.02);
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(9, 32, 20, 0.85) 0%, rgba(20, 83, 45, 0.52) 55%, rgba(9, 32, 20, 0.18) 100%);
+}
+
+.hero-caption-box {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    z-index: 2;
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+}
+
+#heroCarousel .carousel-control-prev,
+#heroCarousel .carousel-control-next {
+    width: 44px;
+    height: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    opacity: 0.9;
+    z-index: 5;
+    transition: opacity 0.2s ease;
+}
+
+#heroCarousel .carousel-control-prev {
+    left: 12px;
+}
+
+#heroCarousel .carousel-control-next {
+    right: 12px;
+}
+
+#heroCarousel .carousel-control-prev:hover,
+#heroCarousel .carousel-control-next:hover {
+    background: transparent;
+    opacity: 1;
+}
+
+#heroCarousel .carousel-control-prev-icon,
+#heroCarousel .carousel-control-next-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.se-pill-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(197, 155, 39, 0.18);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    color: #fde68a;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Thanh tìm kiếm kính mờ */
+.search-glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(20, 83, 45, 0.14);
+    border-radius: 1.25rem;
+    box-shadow: 0 20px 45px rgba(9, 32, 20, 0.12);
+}
+
+/* Card dịch vụ */
+.card-luxury {
+    background: #fff;
+    border: 1px solid var(--se-border);
+    border-radius: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(9, 32, 20, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-luxury:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 36px rgba(20, 83, 45, 0.14);
+}
+
+.card-luxury .img-wrap {
+    overflow: hidden;
+    position: relative;
+}
+
+.card-luxury img.card-img-top {
+    height: 225px;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.card-luxury:hover img.card-img-top {
+    transform: scale(1.06);
+}
+
+.price-emerald {
+    color: var(--se-primary);
+    font-weight: 700;
+}
+
+.badge-emerald {
+    background-color: var(--se-primary-soft);
+    color: var(--se-primary);
+    font-weight: 600;
+}
+
+/* Voucher luxury */
+.voucher-luxury {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border: 1.5px dashed rgba(21, 128, 61, 0.4);
+    border-radius: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voucher-luxury:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(20, 83, 45, 0.1);
+}
+
+/* Sandbox Payment Box */
+.sandbox-pay-card {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border: 1.5px solid rgba(21, 128, 61, 0.35);
+    border-radius: 1rem;
+}
+
+/* Admin Sidebar */
+.admin-sidebar {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #092014 0%, #0f2f1e 100%);
+    color: #e2e8f0;
+}
+
+.admin-sidebar .nav-link {
+    color: #cbd5e1;
+    border-radius: 0.6rem;
+    padding: 0.65rem 0.95rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+    transition: all 0.18s ease;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+    background: linear-gradient(135deg, var(--se-primary), var(--se-primary-mid));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.35);
+}
+
+.timeline-step {
+    border-left: 3px solid var(--se-primary-mid);
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+}
+
+.footer-luxury {
+    background: linear-gradient(180deg, #0b2418 0%, #06150e 100%);
+    color: #d1fae5;
+    border-top: 3px solid var(--se-gold);
+}
+
+/* Toast thông báo cao cấp */
+.se-luxury-toast {
+    min-width: 320px;
+    max-width: 390px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border-radius: 0.9rem !important;
+    box-shadow: 0 16px 36px rgba(9, 32, 20, 0.16) !important;
+    animation: seToastSlideIn 0.22s ease-out;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.se-luxury-toast.se-toast-hide {
+    opacity: 0;
+    transform: translateX(18px);
+}
+
+@keyframes seToastSlideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}

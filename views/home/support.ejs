@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h4 class="fw-bold mb-3"><i class="bi bi-headset text-success me-2"></i>Gửi yêu cầu hỗ trợ</h4>
+                <form action="/Home/CreateSupport" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ tên</label>
+                        <input type="text" name="customerName" class="form-control" value="<%= user ? user.FullName : '' %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email liên hệ</label>
+                        <input type="email" name="customerEmail" class="form-control" value="<%= user ? user.Email : '' %>" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Chủ đề</label>
+                        <input type="text" name="subject" class="form-control" placeholder="VD: Đổi ngày nhận phòng, xuất hóa đơn..." required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nội dung</label>
+                        <textarea name="message" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-se-primary w-100 fw-semibold">
+                        <i class="bi bi-send me-1"></i>Gửi tin nhắn hỗ trợ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <h4 class="fw-bold mb-3">Lịch sử hội thoại của bạn</h4>
+            <% if (!user) { %>
+                <div class="alert alert-info">
+                    Vui lòng <a href="/Account/Login" class="fw-bold">đăng nhập</a> để xem và phản hồi các hội thoại hỗ trợ đã gửi.
+                </div>
+            <% } else if (conversations.length === 0) { %>
+                <div class="alert alert-light border">Bạn chưa có hội thoại hỗ trợ nào.</div>
+            <% } else { %>
+                <% conversations.forEach(conv => { %>
+                    <div class="card border-0 shadow-sm rounded-4 mb-3">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold"><%= conv.Subject %></span>
+                                <div class="small text-muted">Cập nhật: <%= new Date(conv.UpdatedAt).toLocaleString('vi-VN') %></div>
+                            </div>
+                            <span class="badge <%= conv.Status === 'Closed' ? 'bg-secondary' : conv.Status === 'Replied' ? 'bg-success' : 'bg-warning text-dark' %>">
+                                <%= conv.Status %>
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <% (conv.Messages || []).forEach(m => { %>
+                                <div class="p-2 rounded mb-2 <%= m.SenderRole === 'Admin' ? 'bg-success-subtle ms-4' : 'bg-light me-4' %>">
+                                    <div class="small fw-bold"><%= m.SenderName %> <span class="text-muted fw-normal">(<%= new Date(m.SentAt).toLocaleString('vi-VN') %>)</span></div>
+                                    <div><%= m.Content %></div>
+                                </div>
+                            <% }) %>
+
+                            <% if (conv.Status !== 'Closed') { %>
+                                <form action="/Home/ReplySupport" method="post" class="d-flex gap-2 mt-3">
+                                    <input type="hidden" name="conversationId" value="<%= conv._id %>" />
+                                    <input type="text" name="content" class="form-control form-control-sm" placeholder="Nhập tin nhắn tiếp theo..." required />
+                                    <button type="submit" class="btn btn-se-primary btn-sm">Gửi</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

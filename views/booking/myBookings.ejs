@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-journal-check text-success me-2"></i>Lịch sử đặt phòng &amp; Tour</h2>
+    <% if (bookings.length === 0) { %>
+        <div class="alert alert-info">Bạn chưa có đơn đặt nào. <a href="/Listing">Khám phá ngay!</a></div>
+    <% } else { %>
+        <div class="table-responsive card border-0 shadow-sm rounded-4 p-3">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Mã đơn</th><th>Dịch vụ</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    <% bookings.forEach(b => { %>
+                        <tr>
+                            <td class="fw-bold"><%= b.BookingCode %></td>
+                            <td><% (b.Items || []).forEach(item => { %><div><%= item.ListingTitle %> <%= item.RoomCode ? `(${item.RoomCode})` : '' %></div><% }) %></td>
+                            <td class="small"><%= new Date(b.CreatedAt).toLocaleString('vi-VN') %></td>
+                            <td class="fw-bold text-danger"><%= toNum(b.TotalAmount).toLocaleString('vi-VN') %>đ</td>
+                            <td><span class="badge bg-light text-dark border"><%= b.PaymentMethod %> • <%= b.PaymentStatus %></span></td>
+                            <td><span class="badge <%= b.Status === 'Confirmed' || b.Status === 'Completed' ? 'bg-success' : b.Status === 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark' %>"><%= b.Status %></span></td>
+                            <td class="d-flex gap-1">
+                                <a href="/Booking/Detail/<%= b._id %>" class="btn btn-outline-primary btn-sm">Chi tiết / QR</a>
+                                <% if (b.Status === 'Pending') { %>
+                                    <form action="/Booking/Cancel" method="post">
+                                        <input type="hidden" name="id" value="<%= b._id %>" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đơn</button>
+                                    </form>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

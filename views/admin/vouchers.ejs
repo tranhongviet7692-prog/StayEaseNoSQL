@@ -1,0 +1,23 @@
+<%- include('../partials/adminHeader') %>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h5 class="fw-bold mb-3">Tạo Voucher mới</h5>
+    <form method="post" action="/Admin/Vouchers/Create" class="row g-2">
+        <div class="col-md-2"><input type="text" name="Code" class="form-control" placeholder="Mã Voucher" required /></div>
+        <div class="col-md-3"><input type="text" name="Title" class="form-control" placeholder="Tiêu đề ưu đãi" required /></div>
+        <div class="col-md-2"><select name="DiscountType" class="form-select"><option value="Percent">Phần trăm (%)</option><option value="Fixed">Số tiền cố định</option></select></div>
+        <div class="col-md-2"><input type="number" name="DiscountValue" class="form-control" placeholder="Giá trị" required /></div>
+        <div class="col-md-2"><input type="number" name="MinOrderAmount" class="form-control" placeholder="Đơn tối thiểu" value="0" /></div>
+        <div class="col-md-1"><button class="btn btn-se-primary w-100" type="submit">Tạo</button></div>
+    </form>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-3">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Mã</th><th>Tiêu đề</th><th>Loại</th><th>Giá trị</th><th>Đơn tối thiểu</th></tr></thead>
+        <tbody>
+            <% vouchers.forEach(v => { %>
+                <tr><td class="fw-bold text-success"><%= v.Code %></td><td><%= v.Title %></td><td><%= v.DiscountType %></td><td><%= toNum(v.DiscountValue).toLocaleString('vi-VN') %></td><td><%= toNum(v.MinOrderAmount).toLocaleString('vi-VN') %>đ</td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<%- include('../partials/adminFooter') %>

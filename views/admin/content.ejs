@@ -1,0 +1,26 @@
+<%- include('../partials/adminHeader') %>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3">Banner trang chủ (<%= banners.length %>)</h5>
+            <% banners.forEach(b => { %>
+                <div class="border rounded-3 p-2 mb-2">
+                    <div class="fw-bold"><%= b.Title %></div>
+                    <div class="small text-muted"><%= b.Subtitle %></div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3">Bài viết Cẩm nang (<%= news.length %>)</h5>
+            <% news.forEach(n => { %>
+                <div class="border rounded-3 p-2 mb-2">
+                    <div class="fw-bold"><%= n.Title %></div>
+                    <div class="small text-muted"><%= n.Category %></div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</div>
+<%- include('../partials/adminFooter') %>

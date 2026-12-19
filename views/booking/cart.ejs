@@ -1,0 +1,175 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-bag-check text-success me-2"></i>Giỏ hàng của bạn</h2>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div id="cartContainer" class="card border-0 shadow-sm rounded-4 p-3"></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Tóm tắt thanh toán</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tạm tính:</span>
+                    <strong id="cartSubTotal">0đ</strong>
+                </div>
+                <div class="mb-2">
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="voucherInput" class="form-control" placeholder="Chọn hoặc nhập mã voucher..." />
+                        <button type="button" id="btnVjhillVouchers" class="btn btn-outline-success fw-semibold">
+                            <i class="bi bi-ticket-perforated me-1"></i>VJhill Vouchers
+                        </button>
+                    </div>
+                    <div id="vjhillVoucherBox" class="border rounded-3 bg-light p-2 mt-2 d-none" style="max-height: 240px; overflow-y: auto;"></div>
+                </div>
+                <div id="voucherFeedback" class="small mb-2"></div>
+                <div class="d-flex justify-content-between text-success mb-2">
+                    <span>Giảm giá:</span>
+                    <strong id="cartDiscount">0đ</strong>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fs-5 fw-bold text-danger mb-3">
+                    <span>Tổng cộng:</span>
+                    <span id="cartTotal">0đ</span>
+                </div>
+                <a href="/Booking/Checkout" id="btnProceedCheckout" class="btn btn-se-primary w-100 py-2 fw-semibold">
+                    Tiến hành đặt phòng <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <button type="button" id="btnClearCart" class="btn btn-link text-danger btn-sm w-100 mt-2">Xóa toàn bộ giỏ hàng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+    let currentDiscount = 0;
+
+    function renderCart() {
+        const container = document.getElementById('cartContainer');
+        const items = VJhillCart.getItems();
+        if (items.length === 0) {
+            container.innerHTML = `<div class="text-center py-5">
+                <i class="bi bi-cart-x text-muted" style="font-size:3rem;"></i>
+                <h5 class="mt-3">Giỏ hàng đang trống</h5>
+                <a href="/Listing" class="btn btn-se-primary mt-2">Khám phá Homestay &amp; Tour</a>
+            </div>`;
+            document.getElementById('btnProceedCheckout').classList.add('disabled');
+            updateTotals();
+            return;
+        }
+        document.getElementById('btnProceedCheckout').classList.remove('disabled');
+        container.innerHTML = items.map((item, idx) => {
+            const sub = VJhillCart.calculateItemSubTotal(item);
+            const roomTag = item.roomCode ? `<span class="badge bg-dark me-1">Phòng ${item.roomCode}</span>` : '';
+            return `<div class="d-flex gap-3 border-bottom py-3 align-items-center">
+                <img src="${item.imageUrl}" style="width:90px;height:70px;object-fit:cover;" class="rounded" />
+                <div class="flex-grow-1">
+                    <div class="fw-bold">${item.listingTitle}</div>
+                    <div class="small text-muted">${roomTag}<span class="badge bg-light text-dark border">${item.listingType}</span> • ${item.checkInDate} → ${item.checkOutDate} • ${item.guestsCount} khách</div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-danger">${VJhillCart.formatMoney(sub)}</div>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCartItem(${idx})">Xóa</button>
+                </div>
+            </div>`;
+        }).join('');
+        updateTotals();
+    }
+
+    function removeCartItem(index) { VJhillCart.removeItem(index); renderCart(); }
+    function updateTotals() {
+        const subTotal = VJhillCart.getSubTotal();
+        const total = Math.max(0, subTotal - currentDiscount);
+        document.getElementById('cartSubTotal').textContent = VJhillCart.formatMoney(subTotal);
+        document.getElementById('cartDiscount').textContent = '-' + VJhillCart.formatMoney(currentDiscount);
+        document.getElementById('cartTotal').textContent = VJhillCart.formatMoney(total);
+    }
+
+    async function applyVoucher() {
+        const code = document.getElementById('voucherInput').value.trim();
+        const subTotal = VJhillCart.getSubTotal();
+        const feedback = document.getElementById('voucherFeedback');
+        if (!code || subTotal <= 0) {
+            currentDiscount = 0;
+            feedback.textContent = '';
+            updateTotals();
+            return;
+        }
+        const res = await fetch(`/Booking/ValidateVoucher?code=${encodeURIComponent(code)}&subTotal=${subTotal}`);
+        const data = await res.json();
+        if (data.isValid) {
+            currentDiscount = data.discountAmount;
+            localStorage.setItem('VJhill_voucher', code);
+            feedback.className = 'small text-success fw-semibold mb-2';
+        } else {
+            currentDiscount = 0;
+            localStorage.removeItem('VJhill_voucher');
+            feedback.className = 'small text-danger mb-2';
+        }
+        feedback.textContent = data.message;
+        updateTotals();
+    }
+
+    async function toggleVoucherBox() {
+        const box = document.getElementById('vjhillVoucherBox');
+        if (!box.classList.contains('d-none')) {
+            box.classList.add('d-none');
+            return;
+        }
+        const sub = VJhillCart.getSubTotal();
+        box.innerHTML = '<div class="text-muted small p-2">Đang tải danh sách voucher...</div>';
+        box.classList.remove('d-none');
+        const res = await fetch(`/Booking/AvailableVouchers?subTotal=${sub}`);
+        const data = await res.json();
+        const vouchers = data.vouchers || [];
+        if (vouchers.length === 0) {
+            box.innerHTML = '<div class="text-muted small p-2">Hiện chưa có voucher khả dụng.</div>';
+            return;
+        }
+        box.innerHTML = vouchers.map(v => {
+            const badgeClass = v.isEligible ? 'bg-success' : 'bg-secondary';
+            const cardClass = v.isEligible ? 'bg-white border-success-subtle' : 'bg-white opacity-75';
+            const btnHtml = v.isEligible
+                ? `<button type="button" class="btn btn-se-primary btn-sm px-2 py-1" onclick="selectVoucher('${v.code}')">Chọn</button>`
+                : `<span class="badge bg-light text-muted border">Chưa đủ ĐK</span>`;
+            return `<div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center gap-2 ${cardClass}">
+                <div>
+                    <div><span class="badge ${badgeClass} me-1">${v.code}</span> <strong class="small">${v.title}</strong></div>
+                    <div class="text-muted" style="font-size: 0.78rem;">
+                        ${v.discountLabel} • Đơn tối thiểu ${Number(v.minOrderAmount || 0).toLocaleString('vi-VN')}đ
+                        ${v.isEligible ? `<span class="text-success fw-semibold ms-1">(Giảm ${Number(v.discountAmount).toLocaleString('vi-VN')}đ)</span>` : ''}
+                    </div>
+                </div>
+                <div class="flex-shrink-0">${btnHtml}</div>
+            </div>`;
+        }).join('');
+    }
+
+    function selectVoucher(code) {
+        document.getElementById('voucherInput').value = code;
+        document.getElementById('vjhillVoucherBox').classList.add('d-none');
+        applyVoucher();
+    }
+
+    document.getElementById('btnVjhillVouchers').addEventListener('click', toggleVoucherBox);
+    document.getElementById('voucherInput').addEventListener('change', applyVoucher);
+
+    document.getElementById('btnClearCart').addEventListener('click', () => {
+        VJhillCart.clear();
+        localStorage.removeItem('VJhill_voucher');
+        document.getElementById('voucherInput').value = '';
+        document.getElementById('voucherFeedback').textContent = '';
+        currentDiscount = 0;
+        renderCart();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCart();
+        const savedVoucher = localStorage.getItem('VJhill_voucher');
+        if (savedVoucher) {
+            document.getElementById('voucherInput').value = savedVoucher;
+            applyVoucher();
+        }
+    });
+</script>

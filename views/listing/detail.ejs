@@ -1,0 +1,255 @@
+<%- include('../partials/header') %>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/Listing?type=<%= item.Type %>"><%= item.Type %></a></li>
+            <li class="breadcrumb-item active"><%= item.Title %></li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <img src="<%= item.ImageUrl %>" class="w-100" style="max-height:420px; object-fit:cover;" alt="<%= item.Title %>" />
+                <% if (item.GalleryUrls && item.GalleryUrls.length > 1) { %>
+                    <div class="d-flex gap-2 p-2 bg-light overflow-auto">
+                        <% item.GalleryUrls.forEach(g => { %>
+                            <img src="<%= g %>" style="height:75px; width:110px; object-fit:cover;" class="rounded" alt="Gallery" />
+                        <% }) %>
+                    </div>
+                <% } %>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <span class="badge badge-emerald px-3 py-1 rounded-pill mb-2"><%= item.Type %> • <%= item.Location %></span>
+                            <h2 class="fw-bold mb-1"><%= item.Title %></h2>
+                            <p class="text-muted small mb-0"><i class="bi bi-geo-alt text-success me-1"></i><%= item.Address %></p>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-3 fw-bold price-emerald"><%= toNum(item.PricePerUnit).toLocaleString('vi-VN') %>đ</div>
+                            <div class="text-muted small">/<%= item.Type === 'Homestay' ? 'đêm' : 'khách' %></div>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <h5 class="fw-bold">Giới thiệu chi tiết</h5>
+                    <p class="text-secondary"><%= item.Description %></p>
+
+                    <% if (item.Type === 'Homestay') { %>
+                        <div class="row g-3 bg-light rounded-3 p-3 my-3">
+                            <div class="col-sm-3"><small class="text-muted d-block">Loại giường</small><strong><%= item.BedType || 'King' %></strong></div>
+                            <div class="col-sm-3"><small class="text-muted d-block">Số khách tối đa</small><strong><%= item.MaxGuests || 2 %> người</strong></div>
+                            <div class="col-sm-3"><small class="text-muted d-block">Diện tích</small><strong><%= item.AreaSqm || 40 %> m²</strong></div>
+                            <div class="col-sm-3"><small class="text-muted d-block">Phụ thu cuối tuần</small><strong>x<%= toNum(item.WeekendMultiplier, 1.2) %></strong></div>
+                        </div>
+                        <% if (item.Amenities && item.Amenities.length > 0) { %>
+                            <h6 class="fw-bold mt-3">Tiện nghi nổi bật</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <% item.Amenities.forEach(a => { %>
+                                    <span class="badge bg-white text-dark border py-2 px-3"><i class="bi bi-check2-circle text-success me-1"></i><%= a %></span>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    <% } else { %>
+                        <div class="row g-3 bg-light rounded-3 p-3 my-3">
+                            <div class="col-sm-4"><small class="text-muted d-block">Thời lượng</small><strong><%= item.DurationHours || 8 %> giờ</strong></div>
+                            <div class="col-sm-8"><small class="text-muted d-block">Điểm đón</small><strong><%= item.DeparturePoint || item.Location %></strong></div>
+                        </div>
+                        <% if (item.Itinerary && item.Itinerary.length > 0) { %>
+                            <h6 class="fw-bold mt-3">Lịch trình Tour chi tiết</h6>
+                            <div class="mt-2">
+                                <% item.Itinerary.forEach(step => { %>
+                                    <div class="timeline-step">
+                                        <span class="badge bg-dark mb-1"><%= step.Time %></span>
+                                        <div class="fw-bold"><%= step.Title %></div>
+                                        <div class="small text-muted"><%= step.Description %></div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Đánh giá từ khách hàng (<%= reviews.length %>)</h5>
+                <% if (user) { %>
+                    <form action="/Listing/AddReview" method="post" class="bg-light p-3 rounded-3 mb-4">
+                        <input type="hidden" name="listingId" value="<%= item._id %>" />
+                        <div class="row g-2 align-items-center mb-2">
+                            <div class="col-auto fw-semibold small">Chọn số sao:</div>
+                            <div class="col-auto">
+                                <select name="rating" class="form-select form-select-sm">
+                                    <option value="5">5 sao - Tuyệt vời</option>
+                                    <option value="4">4 sao - Rất tốt</option>
+                                    <option value="3">3 sao - Bình thường</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="comment" class="form-control" placeholder="Chia sẻ trải nghiệm của bạn..." required />
+                            <button type="submit" class="btn btn-se-primary">Gửi đánh giá</button>
+                        </div>
+                    </form>
+                <% } else { %>
+                    <div class="alert alert-light border small"><a href="/Account/Login">Đăng nhập</a> để viết đánh giá cho dịch vụ này.</div>
+                <% } %>
+
+                <% reviews.forEach(r => { %>
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong><%= r.CustomerName %></strong>
+                            <span class="text-warning small"><%= '★'.repeat(r.Rating || 5) %></span>
+                        </div>
+                        <div class="text-muted small mb-1"><%= new Date(r.CreatedAt).toLocaleDateString('vi-VN') %></div>
+                        <p class="mb-1"><%= r.Comment %></p>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card card-luxury border-0 p-4 sticky-top" style="top: 85px;">
+                <h5 class="fw-bold mb-3">Đặt <%= item.Type === 'Homestay' ? 'phòng' : 'tour' %> ngay</h5>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold"><%= item.Type === 'Homestay' ? 'Ngày nhận phòng' : 'Ngày khởi hành' %></label>
+                    <input type="date" id="bkCheckIn" class="form-control" value="<%= checkInStr %>" min="<%= checkInStr %>" />
+                </div>
+
+                <% if (item.Type === 'Homestay') { %>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Ngày trả phòng</label>
+                        <input type="date" id="bkCheckOut" class="form-control" value="<%= checkOutStr %>" min="<%= checkOutStr %>" />
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-semibold mb-0">Chọn phòng</label>
+                            <button type="button" class="btn btn-link btn-sm p-0" id="btnCheckRooms">Kiểm tra lại</button>
+                        </div>
+                        <select id="bkRoomCode" class="form-select">
+                            <% roomAvailabilities.forEach(r => { %>
+                                <option value="<%= r.roomCode %>" <%= !r.isAvailable ? 'disabled' : '' %>><%= r.roomCode %> (<%= r.floor %>) - <%= r.statusLabel %></option>
+                            <% }) %>
+                        </select>
+                        <div id="roomCheckStatus" class="form-text text-success">Đã kiểm tra lịch phòng trống theo thời gian thực.</div>
+                    </div>
+                <% } %>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Số lượng khách</label>
+                    <input type="number" id="bkGuests" class="form-control" value="2" min="1" max="<%= item.MaxGuests || 20 %>" />
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="btnAddToCart" class="btn btn-se-primary py-2 fw-semibold"><i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ hàng</button>
+                    <button type="button" id="btnBookNow" class="btn btn-se-gold py-2 fw-semibold"><i class="bi bi-lightning-charge-fill me-1"></i>Đặt &amp; Thanh toán ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+    const listingData = {
+        listingId: '<%= item._id %>',
+        listingTitle: <%- JSON.stringify(item.Title) %>,
+        listingType: '<%= item.Type %>',
+        imageUrl: '<%= item.ImageUrl %>',
+        unitPrice: <%= Math.round(toNum(item.PricePerUnit)) %>
+    };
+
+    async function refreshRoomAvailability() {
+        const roomSelect = document.getElementById('bkRoomCode');
+        if (!roomSelect) return;
+        const ci = document.getElementById('bkCheckIn').value;
+        const co = document.getElementById('bkCheckOut').value;
+        const statusEl = document.getElementById('roomCheckStatus');
+        statusEl.textContent = 'Đang kiểm tra phòng trống...';
+        const res = await fetch(`/Listing/CheckAvailability?listingId=${listingData.listingId}&checkIn=${ci}&checkOut=${co}`);
+        const data = await res.json();
+        roomSelect.innerHTML = '';
+        let freeCount = 0;
+        data.rooms.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.roomCode;
+            opt.disabled = !r.isAvailable;
+            opt.textContent = `${r.roomCode} (${r.floor}) - ${r.statusLabel}`;
+            if (r.isAvailable) freeCount++;
+            roomSelect.appendChild(opt);
+        });
+        statusEl.className = freeCount === 0 ? 'form-text text-danger fw-semibold' : 'form-text text-success';
+        statusEl.textContent = freeCount === 0 ? 'Không còn phòng trống trong khoảng ngày này!' : `Có ${freeCount} phòng trống sẵn sàng đặt.`;
+    }
+
+    function syncCheckOutMin() {
+        const ciEl = document.getElementById('bkCheckIn');
+        const coEl = document.getElementById('bkCheckOut');
+        if (!ciEl || !coEl || !ciEl.value) return;
+        const d = new Date(ciEl.value);
+        d.setDate(d.getDate() + 1);
+        const minCo = d.toISOString().slice(0, 10);
+        coEl.min = minCo;
+        if (!coEl.value || coEl.value <= ciEl.value) {
+            coEl.value = minCo;
+        }
+    }
+
+    document.getElementById('btnCheckRooms')?.addEventListener('click', refreshRoomAvailability);
+    document.getElementById('bkCheckIn')?.addEventListener('change', () => {
+        syncCheckOutMin();
+        refreshRoomAvailability();
+    });
+    document.getElementById('bkCheckOut')?.addEventListener('change', refreshRoomAvailability);
+    syncCheckOutMin();
+
+    function buildCartPayload() {
+        const checkInDate = document.getElementById('bkCheckIn').value;
+        const checkOutEl = document.getElementById('bkCheckOut');
+        const checkOutDate = checkOutEl ? checkOutEl.value : checkInDate;
+        if (checkOutEl && (!checkInDate || !checkOutDate || checkOutDate <= checkInDate)) {
+            VJhillUI.toast('Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 ngày.', 'warning', { title: 'Ngày không hợp lệ' });
+            return null;
+        }
+        const roomEl = document.getElementById('bkRoomCode');
+        const guestsCount = parseInt(document.getElementById('bkGuests').value || '1', 10);
+        if (roomEl) {
+            const selectedOpt = roomEl.options[roomEl.selectedIndex];
+            if (!selectedOpt || selectedOpt.disabled) {
+                VJhillUI.toast('Vui lòng chọn một phòng còn trống cho khoảng ngày đã chọn.', 'warning', { title: 'Chưa chọn phòng trống' });
+                return null;
+            }
+        }
+        return {
+            listingId: listingData.listingId,
+            listingTitle: listingData.listingTitle,
+            listingType: listingData.listingType,
+            imageUrl: listingData.imageUrl,
+            unitPrice: listingData.unitPrice,
+            roomCode: roomEl ? roomEl.value : null,
+            checkInDate,
+            checkOutDate,
+            guestsCount
+        };
+    }
+
+    document.getElementById('btnAddToCart').addEventListener('click', () => {
+        const payload = buildCartPayload();
+        if (!payload) return;
+        VJhillCart.addItem(payload);
+        VJhillUI.toast('Dịch vụ đã được lưu vào giỏ hàng của bạn.', 'success', {
+            title: 'Đã thêm vào giỏ hàng',
+            actionText: 'Xem giỏ hàng',
+            actionUrl: '/Booking/Cart'
+        });
+    });
+
+    document.getElementById('btnBookNow').addEventListener('click', () => {
+        const payload = buildCartPayload();
+        if (!payload) return;
+        VJhillCart.addItem(payload);
+        window.location.href = '/Booking/Checkout';
+    });
+</script>
